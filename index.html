@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fișă Interactivă: Al Doilea Război Mondial</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .student-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background: #e2e8f0;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: var(--primary);
+        }
+
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: 600;
+        }
+
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background-color: var(--correct-bg);
+            color: var(--correct-text);
+            border-left: 4px solid var(--correct-border);
+        }
+
+        .feedback.wrong {
+            background-color: var(--wrong-bg);
+            color: var(--wrong-text);
+            border-left: 4px solid var(--wrong-border);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.send-btn {
+            background-color: var(--success);
+        }
+
+        button.send-btn:hover {
+            background-color: var(--success-hover);
+        }
+
+        button.send-btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        button.reset-btn {
+            background-color: #64748b;
+        }
+
+        button.reset-btn:hover {
+            background-color: #475569;
+        }
+
+        #result-box, #send-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        #result-box.show {
+            display: block;
+            background-color: #eff6ff;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        #send-status.show-ok {
+            display: block;
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        #send-status.show-err {
+            display: block;
+            background-color: var(--wrong-bg);
+            border: 1px solid var(--wrong-border);
+            color: var(--wrong-text);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Fișă Interactivă: Al Doilea Război Mondial</h1>
+        <p>Istoria românilor și universală • Test cu alegere multiplă</p>
+    </header>
+
+    <div class="student-info">
+        <div class="input-group">
+            <label for="studentName">Nume și prenume elev *</label>
+            <input type="text" id="studentName" placeholder="Ex: Popescu Andrei" required>
+        </div>
+        <div class="input-group">
+            <label for="studentClass">Clasa *</label>
+            <input type="text" id="studentClass" placeholder="Ex: a IX-a A" required>
+        </div>
+    </div>
+
+    <form id="quizForm">
+        <!-- Întrebarea 1 -->
+        <div class="question-card" id="q1">
+            <div class="question-title">1. Ce eveniment marchează oficial izbucnirea celui de-al Doilea Război Mondial la 1 septembrie 1939?</div>
+            <div class="options">
+                <label class="option-label">
+                    <input type="radio" name="q1" value="a"> Atacul Japoniei asupra bazei navale Pearl Harbor
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="b"> Invadarea Poloniei de către Germania nazistă
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="c"> Semnarea Pactului Ribbentrop–Molotov
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="d"> Declanșarea Operațiunii Barbarossa împotriva URSS
+                </label>
+            </div>
+            <div class="feedback" id="fb-q1"></div>
+        </div>
+
+        <!-- Întrebarea 2 -->
+        <div class="question-card" id="q2">
+            <div class="question-title">2. Care a fost consecința directă a Pactului Ribbentrop–Molotov (23 august 1939) pentru România?</div>
+            <div class="options">
+                <label class="option-label">
+                    <input type="radio" name="q2" value="a"> Pierderea Basarabiei, Bucovinei de Nord și a Ținutului Herța în vara anului 1940
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="b"> Intrarea imediată a României în război de partea Aliaților
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="c"> Semnarea unui tratat de neagresiune cu Germania și Franța
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="d"> Unirea Transnistriei cu Regatul României
+                </label>
+            </div>
+            <div class="feedback" id="fb-q2"></div>
+        </div>
+
+        <!-- Întrebarea 3 -->
+        <div class="question-card" id="q3">
+            <div class="question-title">3. Ce bătălie, desfășurată între 1942 și 1943, este considerată principalul punct de cotitură pe Frontul de Est?</div>
+            <div class="options">
+                <label class="option-label">
+                    <input type="radio" name="q3" value="a"> Bătălia de la El Alamein
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="b"> Bătălia de la Midway
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="c"> Bătălia de la Stalingrad
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="d"> Debarcarea din Normandia
+                </label>
+            </div>
+            <div class="feedback" id="fb-q3"></div>
+        </div>
+
+        <!-- Întrebarea 4 -->
+        <div class="question-card" id="q4">
+            <div class="question-title">4. Ce decizie majoră a fost luată la București în urma actului de la 23 august 1944?</div>
+            <div class="options">
+                <label class="option-label">
+                    <input type="radio" name="q4" value="a"> România a semnat Pactul Tripartit cu Germania, Italia și Japonia
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q4" value="b"> Înlăturarea regimului Ion Antonescu și ieșirea României din alianța cu Axa, alăturându-se Națiunilor Unite
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q4" value="c"> Declararea neutralității absolute a României până la sfârșitul războiului
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q4" value="d"> Semnarea Tratatului de Pace de la Paris
+                </label>
+            </div>
+            <div class="feedback" id="fb-q4"></div>
+        </div>
+
+        <!-- Întrebarea 5 -->
+        <div class="question-card" id="q5">
+            <div class="question-title">5. În ce dată a intrat în vigoare capitularea necondiționată a Germaniei naziste, marcând sfârșitul războiului în Europa?</div>
+            <div class="options">
+                <label class="option-label">
+                    <input type="radio" name="q5" value="a"> 2 septembrie 1945
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q5" value="b"> 6 iunie 1944
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q5" value="c"> 8 mai 1945 (9 mai în Europa de Est)
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q5" value="d"> 22 iunie 1941
+                </label>
+            </div>
+            <div class="feedback" id="fb-q5"></div>
+        </div>
+
+        <div class="actions">
+            <button type="button" onclick="checkAnswers()">Verifică răspunsurile</button>
+            <button type="button" class="send-btn" id="sendBtn" onclick="sendToGoogleSheet()">Trimite rezultatele</button>
+            <button type="button" class="reset-btn" onclick="resetQuiz()">Reîncepe testul</button>
+        </div>
+    </form>
+
+    <div id="result-box"></div>
+    <div id="send-status"></div>
+</div>
+
+<script>
+    // ÎNLOCUIEȘTE textul de mai jos cu URL-ul primit la implementarea Google Apps Script (/exec)
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrp-vJAgafwao5EK4JyBcGun66Qg29YIh2_PQ9q7CHDnzNi-WgFQJQa43VS8sCTk2QaA/exec';
+
+    const answers = {
+        q1: {
+            correct: 'b',
+            explanation: 'Corect! Pe 1 septembrie 1939, Germania nazistă a invadat Polonia, determinând Franța și Marea Britanie să declare război Germaniei pe 3 septembrie.'
+        },
+        q2: {
+            correct: 'a',
+            explanation: 'Corect! Protocolul adițional secret al Pactului a dus la ultimatumurile sovietice din iunie 1940 și anexarea Basarabiei, Bucovinei de Nord și Ținutului Herța.'
+        },
+        q3: {
+            correct: 'c',
+            explanation: 'Corect! Bătălia de la Stalingrad (1942–1943) a oprit înaintarea germană spre est și a marcat trecerea inițiativei strategice de partea Aliaților.'
+        },
+        q4: {
+            correct: 'b',
+            explanation: 'Corect! La 23 august 1944, Regele Mihai I a dispus arestarea mareșalului Ion Antonescu, iar România a întors armele împotriva Germaniei naziste.'
+        },
+        q5: {
+            correct: 'c',
+            explanation: 'Corect! Actul de capitulare a Germaniei a intrat în vigoare la 8 mai 1945 (ora 23:01, ora Europei Centrale), ceea ce în Europa de Est era deja 9 mai.'
+        }
+    };
+
+    function calculateResults() {
+        let score = 0;
+        let details = [];
+        const total = Object.keys(answers).length;
+
+        for (let key in answers) {
+            const selected = document.querySelector(`input[name="${key}"]:checked`);
+            if (selected) {
+                const isCorrect = selected.value === answers[key].correct;
+                if (isCorrect) score++;
+                details.push(`${key.toUpperCase()}: ${selected.value.toUpperCase()} (${isCorrect ? 'Corect' : 'Greșit'})`);
+            } else {
+                details.push(`${key.toUpperCase()}: Necompletat`);
+            }
+        }
+
+        return {
+            score: score,
+            total: total,
+            percentage: ((score / total) * 100) + '%',
+            detailsString: details.join(' | ')
+        };
+    }
+
+    function checkAnswers() {
+        const res = calculateResults();
+
+        for (let key in answers) {
+            const selected = document.querySelector(`input[name="${key}"]:checked`);
+            const card = document.getElementById(key);
+            const labels = card.querySelectorAll('.option-label');
+            const feedback = document.getElementById(`fb-${key}`);
+
+            labels.forEach(label => label.classList.remove('correct', 'wrong'));
+
+            if (selected) {
+                const selectedLabel = selected.closest('.option-label');
+                if (selected.value === answers[key].correct) {
+                    selectedLabel.classList.add('correct');
+                    feedback.textContent = answers[key].explanation;
+                    feedback.className = 'feedback show correct';
+                } else {
+                    selectedLabel.classList.add('wrong');
+                    const correctInput = card.querySelector(`input[value="${answers[key].correct}"]`);
+                    correctInput.closest('.option-label').classList.add('correct');
+                    feedback.textContent = 'Greșit. ' + answers[key].explanation;
+                    feedback.className = 'feedback show wrong';
+                }
+            } else {
+                const correctInput = card.querySelector(`input[value="${answers[key].correct}"]`);
+                correctInput.closest('.option-label').classList.add('correct');
+                feedback.textContent = 'Nu ai selectat niciun răspuns. ' + answers[key].explanation;
+                feedback.className = 'feedback show wrong';
+            }
+        }
+
+        const resultBox = document.getElementById('result-box');
+        resultBox.innerHTML = `Scorul tău: ${res.score} / ${res.total} (${res.percentage})`;
+        resultBox.className = 'show';
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function sendToGoogleSheet() {
+        const name = document.getElementById('studentName').value.trim();
+        const studentClass = document.getElementById('studentClass').value.trim();
+        const statusBox = document.getElementById('send-status');
+        const sendBtn = document.getElementById('sendBtn');
+
+        if (!name || !studentClass) {
+            statusBox.textContent = 'Te rugăm să completezi Numele/Prenumele și Clasa înainte de a trimite!';
+            statusBox.className = 'show-err';
+            statusBox.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+
+        if (GOOGLE_SCRIPT_URL === 'PUNE_AICI_LINKUL_TAU_EXEC' || !GOOGLE_SCRIPT_URL.startsWith('https://')) {
+            statusBox.textContent = 'Eroare de configurare: URL-ul Google Apps Script nu a fost adăugat în cod.';
+            statusBox.className = 'show-err';
+            return;
+        }
+
+        // Afișează și verificarea vizuală dacă nu a fost apăsată deja
+        checkAnswers();
+
+        const res = calculateResults();
+        const payload = {
+            nume: name,
+            clasa: studentClass,
+            scor: `${res.score} / ${res.total}`,
+            procentaj: res.percentage,
+            detalii: res.detailsString
+        };
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Se trimite...';
+        statusBox.className = '';
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // Necesitar pentru a evita blocarea CORS din browsere locale
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            statusBox.textContent = 'Rezultatele au fost transmise cu succes! Mulțumim.';
+            statusBox.className = 'show-ok';
+            sendBtn.textContent = 'Trimis ✓';
+            statusBox.scrollIntoView({ behavior: 'smooth' });
+        })
+        .catch(error => {
+            console.error('Eroare:', error);
+            statusBox.textContent = 'A apărut o eroare la trimitere. Verifică conexiunea la internet și încearcă din nou.';
+            statusBox.className = 'show-err';
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Trimite rezultatele';
+        });
+    }
+
+    function resetQuiz() {
+        document.getElementById('quizForm').reset();
+        document.getElementById('studentName').value = '';
+        document.getElementById('studentClass').value = '';
+
+        document.querySelectorAll('.option-label').forEach(label => label.classList.remove('correct', 'wrong'));
+        document.querySelectorAll('.feedback').forEach(fb => {
+            fb.className = 'feedback';
+            fb.textContent = '';
+        });
+
+        document.getElementById('result-box').className = '';
+        document.getElementById('send-status').className = '';
+
+        const sendBtn = document.getElementById('sendBtn');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Trimite rezultatele';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
